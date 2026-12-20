@@ -6,18 +6,18 @@
 [![Last commit](https://img.shields.io/github/last-commit/rajhrishav253-hue/LEETCODE-SOLUTION-)](https://github.com/rajhrishav253-hue/LEETCODE-SOLUTION-/commits/main)
 [![Language](https://img.shields.io/badge/language-C%2B%2B-blue)](https://isocpp.org/)
 
-A growing collection of my **LeetCode problem solutions written in C++**. I use this repository to document my problem-solving practice, strengthen data structures and algorithms, and track progress over time.
+A growing collection of **LeetCode solutions in C++**, covering data structures and algorithms (DSA), coding interview practice, and problem-solving patterns. This repository documents my learning journey and provides a topic-wise reference for students preparing for coding interviews and competitive programming.
 
 ## What you'll find
 
 - C++ solutions to LeetCode problems.
-- Problems organized by their problem number and title.
+- Problems organized by problem number and title.
 - Topic-wise index generated from LeetCode problem tags.
-- A continuing record of practice and improvements.
+- A continuing record of DSA practice and improvements.
 
-## Repository
+## Browse solutions
 
-Browse the [solutions](https://github.com/rajhrishav253-hue/LEETCODE-SOLUTION-) or explore problems by topic in the index below.
+Explore the [complete repository](https://github.com/rajhrishav253-hue/LEETCODE-SOLUTION-) or choose a topic from the index below.
 
 ## Topics and problem index
 
@@ -45,13 +45,15 @@ Browse the [solutions](https://github.com/rajhrishav253-hue/LEETCODE-SOLUTION-) 
 
 1. Open a topic in the index above.
 2. Select a problem to view its C++ solution.
-3. Read the implementation and use it for learning or revision.
+3. Study the implementation and practise explaining its approach and complexity.
 
-## Follow the journey
+## Contribute
 
-I add solutions as I practise. If you find an issue or have a suggestion, feel free to open an issue or start a discussion.
+Found a bug, have a better approach, or want to recommend a problem? [Open an issue](https://github.com/rajhrishav253-hue/LEETCODE-SOLUTION-/issues/new/choose). Before contributing, read the [contribution guide](CONTRIBUTING.md).
 
-If this repository helps with your DSA preparation, consider giving it a **star** so you can find it again and help others discover it.
+## Support the project
+
+If these C++ DSA solutions help with your LeetCode practice, consider starring the repository. It helps others discover the collection and makes it easy to find again.
 
 ---
 
