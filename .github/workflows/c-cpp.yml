@@ -67,7 +67,7 @@ jobs:
 
       - name: Prepare LeetCode C++ prelude
         run: |
-          printf '#include <bits/stdc++.h>\\nusing namespace std;\\n' > /tmp/leetcode-prelude.hpp
+          printf '#include <bits/stdc++.h>\nusing namespace std;\n' > /tmp/leetcode-prelude.hpp
 
       - name: Compile selected C++ solutions
         shell: bash
