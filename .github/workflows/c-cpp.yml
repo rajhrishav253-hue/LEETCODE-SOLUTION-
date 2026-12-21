@@ -1,4 +1,4 @@
-name: C/C++ CI
+name: C++ LeetCode CI
 
 on:
   push:
@@ -6,19 +6,31 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
+  # The organizer commits moved files with GITHUB_TOKEN, which does not
+  # start another push workflow. Run CI after that workflow completes.
+  workflow_run:
+    workflows: ["Organize LeetCode solutions by topic"]
+    types: [completed]
+    branches: ["main"]
 
 permissions:
   contents: read
 
+concurrency:
+  group: cpp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    name: Compile changed LeetCode solutions
+    name: Compile LeetCode C++ solutions
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v4
         with:
+          # For organizer runs, test the latest main branch after files moved.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
           fetch-depth: 0
 
       - name: Set up C++ compiler
@@ -26,40 +38,46 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y g++
 
-      - name: Compile changed C++ files
+      - name: Find C++ files to compile
+        id: files
         shell: bash
         run: |
           set -euo pipefail
 
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+          if [[ "${{ github.event_name }}" == "workflow_run" || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            mapfile -t files < <(git ls-files | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
+          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
             BASE_SHA="${{ github.event.pull_request.base.sha }}"
             HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            mapfile -t files < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
           else
             BASE_SHA="${{ github.event.before }}"
             HEAD_SHA="${{ github.sha }}"
-          fi
-
-          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
-            BASE_SHA="$(git rev-list --max-parents=0 "$HEAD_SHA" | tail -n 1)"
-          fi
-
-          mapfile -t files < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '*.cpp' '*.cc' '*.cxx')
-
-          if [[ ${#files[@]} -eq 0 ]]; then
-            echo "No C++ solution files changed. Nothing to compile."
-            exit 0
-          fi
-
-          echo "Found ${#files[@]} changed C++ file(s)."
-
-          for file in "${files[@]}"; do
-            if [[ ! -f "$file" ]]; then
-              echo "Skipping deleted file: $file"
-              continue
+            if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+              mapfile -t files < <(git ls-files | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
+            else
+              mapfile -t files < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
             fi
+          fi
 
+          printf '%s\n' "${files[@]}" > /tmp/cpp-files.txt
+          echo "count=${#files[@]}" >> "$GITHUB_OUTPUT"
+          printf 'C++ files selected: %s\n' "${#files[@]}"
+          printf ' - %s\n' "${files[@]}"
+
+      - name: Compile selected C++ solutions
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r file; do
+            [[ -n "$file" ]] || continue
+            [[ -f "$file" ]] || { echo "Skipping deleted file: $file"; continue; }
             echo "::group::Compiling $file"
-            g++ -std=c++17 -Wall -Wextra -include bits/stdc++.h -fsyntax-only "$file"
-            echo "Successfully compiled: $file"
+            g++ -x c++ -std=gnu++17 -Wall -Wextra -include bits/stdc++.h -fsyntax-only "$file"
+            echo "PASS: $file"
             echo "::endgroup::"
-          done
+          done < /tmp/cpp-files.txt
+
+          if [[ "${{ steps.files.outputs.count }}" == "0" ]]; then
+            echo "No C++ files changed; CI completed successfully."
+          fi
