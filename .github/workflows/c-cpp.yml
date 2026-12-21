@@ -65,6 +65,10 @@ jobs:
           printf 'C++ files selected: %s\n' "${#files[@]}"
           printf ' - %s\n' "${files[@]}"
 
+      - name: Prepare LeetCode C++ prelude
+        run: |
+          printf '#include <bits/stdc++.h>\\nusing namespace std;\\n' > /tmp/leetcode-prelude.hpp
+
       - name: Compile selected C++ solutions
         shell: bash
         run: |
@@ -73,7 +77,7 @@ jobs:
             [[ -n "$file" ]] || continue
             [[ -f "$file" ]] || { echo "Skipping deleted file: $file"; continue; }
             echo "::group::Compiling $file"
-            g++ -x c++ -std=gnu++17 -Wall -Wextra -include bits/stdc++.h -fsyntax-only "$file"
+            g++ -x c++ -std=gnu++17 -Wall -Wextra -include /tmp/leetcode-prelude.hpp -fsyntax-only "$file"
             echo "PASS: $file"
             echo "::endgroup::"
           done < /tmp/cpp-files.txt
