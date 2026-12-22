@@ -2,32 +2,26 @@ name: C++ LeetCode CI
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   pull_request:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Organize LeetCode solutions by topic"]
-    types: [completed]
-    branches: ["main"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: cpp-ci-${{ github.event_name }}-${{ github.ref }}
+  group: cpp-ci-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     name: Compile LeetCode C++ solutions
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
           fetch-depth: 0
 
       - name: Set up C++ compiler
@@ -35,38 +29,34 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y g++
 
-      - name: Find C++ files to compile
+      - name: Find tracked C++ solutions
         id: files
         shell: bash
         run: |
           set -euo pipefail
-
-          if [[ "${{ github.event_name }}" == "workflow_run" || "${{ github.event_name }}" == "workflow_dispatch" || "${{ github.event_name }}" == "push" ]]; then
-            mapfile -t files < <(git ls-files | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
-          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            BASE_SHA="${{ github.event.pull_request.base.sha }}"
-            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-            mapfile -t files < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
-          else
-            BASE_SHA="${{ github.event.before }}"
-            HEAD_SHA="${{ github.sha }}"
-            if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
-              mapfile -t files < <(git ls-files | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
-            else
-              mapfile -t files < <(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
-            fi
-          fi
-
+          mapfile -t files < <(git ls-files | grep -Ei '\.(cpp|cc|cxx|c\+\+|CPP|C)$' || true)
           printf '%s\n' "${files[@]}" > /tmp/cpp-files.txt
           echo "count=${#files[@]}" >> "$GITHUB_OUTPUT"
-          printf 'C++ files selected: %s\n' "${#files[@]}"
-          printf ' - %s\n' "${files[@]}"
+          echo "Found ${#files[@]} C++ source files."
 
-      - name: Prepare LeetCode C++ prelude
+      - name: Prepare LeetCode platform types
         run: |
-          printf '#include <bits/stdc++.h>\nusing namespace std;\nstruct TreeNode { int val; TreeNode *left, *right; TreeNode(int x) : val(x), left(nullptr), right(nullptr) {} };\nstruct ListNode { int val; ListNode *next; ListNode(int x) : val(x), next(nullptr) {} };\n' > /tmp/leetcode-prelude.hpp
+          cat > /tmp/leetcode-prelude.hpp <<'EOF'
+          #include <bits/stdc++.h>
+          using namespace std;
+          struct TreeNode {
+              int val;
+              TreeNode *left, *right;
+              TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+          };
+          struct ListNode {
+              int val;
+              ListNode *next;
+              ListNode(int x) : val(x), next(nullptr) {}
+          };
+          EOF
 
-      - name: Compile selected C++ solutions
+      - name: Compile every C++ solution
         shell: bash
         run: |
           set -uo pipefail
@@ -75,14 +65,14 @@ jobs:
 
           while IFS= read -r file; do
             [[ -n "$file" ]] || continue
-            [[ -f "$file" ]] || { echo "Skipping deleted file: $file"; continue; }
+            [[ -f "$file" ]] || continue
 
-            echo "::group::Compiling $file"
-            if g++ -x c++ -std=gnu++20 -Wall -Wextra -include /tmp/leetcode-prelude.hpp -fsyntax-only "$file"; then
+            echo "::group::$file"
+            if g++ -x c++ -std=gnu++20 -Werror -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable -include /tmp/leetcode-prelude.hpp -fsyntax-only "$file"; then
               echo "PASS: $file"
               ((passed+=1))
             else
-              echo "::error file=$file::Compilation failed"
+              echo "::error file=$file::C++ compilation failed"
               echo "FAIL: $file"
               ((failed+=1))
             fi
@@ -93,7 +83,7 @@ jobs:
           if (( failed > 0 )); then
             exit 1
           fi
-
-          if [[ "${{ steps.files.outputs.count }}" == "0" ]]; then
-            echo "No C++ files changed; CI completed successfully."
+          if (( passed == 0 )); then
+            echo "::error::No C++ solutions were found."
+            exit 1
           fi
