@@ -72,15 +72,30 @@ jobs:
       - name: Compile selected C++ solutions
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          failed=0
+          passed=0
+
           while IFS= read -r file; do
             [[ -n "$file" ]] || continue
             [[ -f "$file" ]] || { echo "Skipping deleted file: $file"; continue; }
+
             echo "::group::Compiling $file"
-            g++ -x c++ -std=gnu++17 -Wall -Wextra -include /tmp/leetcode-prelude.hpp -fsyntax-only "$file"
-            echo "PASS: $file"
+            if g++ -x c++ -std=gnu++17 -Wall -Wextra -include /tmp/leetcode-prelude.hpp -fsyntax-only "$file"; then
+              echo "PASS: $file"
+              ((passed+=1))
+            else
+              echo "::error file=$file::Compilation failed"
+              echo "FAIL: $file"
+              ((failed+=1))
+            fi
             echo "::endgroup::"
           done < /tmp/cpp-files.txt
+
+          echo "Compilation summary: $passed passed, $failed failed."
+          if (( failed > 0 )); then
+            exit 1
+          fi
 
           if [[ "${{ steps.files.outputs.count }}" == "0" ]]; then
             echo "No C++ files changed; CI completed successfully."
