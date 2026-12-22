@@ -67,7 +67,7 @@ jobs:
 
       - name: Prepare LeetCode C++ prelude
         run: |
-          printf '#include <bits/stdc++.h>\nusing namespace std;\n' > /tmp/leetcode-prelude.hpp
+          printf '#include <bits/stdc++.h>\nusing namespace std;\nstruct TreeNode { int val; TreeNode *left, *right; TreeNode(int x) : val(x), left(nullptr), right(nullptr) {} };\nstruct ListNode { int val; ListNode *next; ListNode(int x) : val(x), next(nullptr) {} };\n' > /tmp/leetcode-prelude.hpp
 
       - name: Compile selected C++ solutions
         shell: bash
