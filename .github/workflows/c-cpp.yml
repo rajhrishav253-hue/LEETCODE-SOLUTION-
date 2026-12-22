@@ -6,8 +6,6 @@ on:
   pull_request:
     branches: ["main"]
   workflow_dispatch:
-  # The organizer commits moved files with GITHUB_TOKEN, which does not
-  # start another push workflow. Run CI after that workflow completes.
   workflow_run:
     workflows: ["Organize LeetCode solutions by topic"]
     types: [completed]
@@ -18,7 +16,7 @@ permissions:
 
 concurrency:
   group: cpp-ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -29,7 +27,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          # For organizer runs, test the latest main branch after files moved.
           ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
           fetch-depth: 0
 
