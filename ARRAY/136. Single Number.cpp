@@ -1,10 +1,10 @@
-class solution {
+class Solution {
 public:
-int singlenumber(vector<int>& nums){
-   int number = 0;
-for (int x : nums){
-answer ^= x;
-}
-return answer;
-}
+    int singleNumber(vector<int>& nums) {
+        int answer = 0;
+        for (int x : nums) {
+            answer ^= x;
+        }
+        return answer;
+    }
 };
