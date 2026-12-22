@@ -81,7 +81,7 @@ jobs:
             [[ -f "$file" ]] || { echo "Skipping deleted file: $file"; continue; }
 
             echo "::group::Compiling $file"
-            if g++ -x c++ -std=gnu++17 -Wall -Wextra -include /tmp/leetcode-prelude.hpp -fsyntax-only "$file"; then
+            if g++ -x c++ -std=gnu++20 -Wall -Wextra -include /tmp/leetcode-prelude.hpp -fsyntax-only "$file"; then
               echo "PASS: $file"
               ((passed+=1))
             else
