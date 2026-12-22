@@ -1,31 +1,30 @@
 class Solution {
 public:
     int countServers(vector<vector<int>>& grid) {
-        int numRows = grid.size(), numCols = grid[0].size();
-        int communicableServersCount = 0;
+        int rows = grid.size();
+        int cols = grid[0].size();
 
-        // Traverse through the grid
-        for (int row = 0; row < numRows; ++row) {
-            for (int col = 0; col < numCols; ++col) {
-                if (grid[row][col] == 1) {
-                    bool canCommunicate = false;
+        vector<int> rowCount(rows, 0), colCount(cols, 0);
 
-                    // Check for communication in the same row
-                    for …        canCommunicate = true;
-                                break;
-                            }
-                        }
-
-                        // If a server was found in the same column, increment
-                        // communicableServersCount
-                        if (canCommunicate) {
-                            communicableServersCount++;
-                        }
-                    }
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < cols; ++c) {
+                if (grid[r][c] == 1) {
+                    ++rowCount[r];
+                    ++colCount[c];
                 }
             }
         }
 
-        return communicableServersCount;
+        int answer = 0;
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < cols; ++c) {
+                if (grid[r][c] == 1 &&
+                    (rowCount[r] > 1 || colCount[c] > 1)) {
+                    ++answer;
+                }
+            }
+        }
+
+        return answer;
     }
 };
