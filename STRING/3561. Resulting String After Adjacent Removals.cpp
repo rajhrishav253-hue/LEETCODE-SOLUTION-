@@ -13,7 +13,7 @@ public:
     string resultingString(string s) {
         string stack = " ";
         for (char ch : s)
-            if (near[ch].contains(stack.back()))
+            if (near[ch].find(stack.back()) != string::npos)
                 stack.pop_back();
             else
                 stack.push_back(ch);
