@@ -1,10 +1,13 @@
-class solution{
+class Solution {
 public:
-int countcommas(int n){
-int ans=0;
-for(int i = 10000 ; int<=n;i++){
-ans++;
-}
-return ans;
-}
-}
+    long long countCommas(int n) {
+        if (n < 1000) return 0;
+
+        long long answer = 0;
+        answer += max(0LL, min(999999LL, static_cast<long long>(n)) - 999LL);
+        if (n >= 1000000) {
+            answer += 2LL * (static_cast<long long>(n) - 999999LL);
+        }
+        return answer;
+    }
+};
