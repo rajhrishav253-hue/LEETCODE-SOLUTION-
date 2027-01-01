@@ -54,6 +54,8 @@ jobs:
               ListNode *next;
               ListNode(int x) : val(x), next(nullptr) {}
           };
+          // LeetCode provides this API during submission for problem 278.
+          bool isBadVersion(int version);
           EOF
 
       - name: Compile every C++ solution
